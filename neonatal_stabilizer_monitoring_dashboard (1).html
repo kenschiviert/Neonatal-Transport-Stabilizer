@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeoGuard — Room &amp; Optical Monitoring Console</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; font-family: 'Montserrat', sans-serif !important; }
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background: #f1f8f5;
+      color: #064e3b;
+      min-height: 100vh;
+    }
+    .mono { font-family: 'Montserrat', sans-serif !important; }
+    .glass-panel {
+      background: #ffffff;
+      border: 1px solid #d1fae5;
+    }
+    .card-emerald {
+      background: linear-gradient(160deg, #ffffff, #f0fdf4);
+      border: 1px solid #a7f3d0;
+      box-shadow: 0 10px 25px rgba(16, 185, 129, 0.08);
+      min-width: 0;
+    }
+    .card-rose {
+      background: linear-gradient(160deg, #ffffff, #fff1f2);
+      border: 1px solid #fecdd3;
+      box-shadow: 0 10px 25px rgba(244, 63, 94, 0.10);
+      min-width: 0;
+    }
+    .card-teal-hero {
+      background: radial-gradient(circle at 70% 25%, #0f764a, #064e3b 70%);
+      border: 1px solid #10b981;
+      box-shadow: 0 12px 28px rgba(6, 78, 59, 0.22);
+      min-width: 0;
+    }
+    .page-view {
+      min-width: 0;
+    }
+    .glow-btn {
+      background: linear-gradient(90deg, #10b981, #059669);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.30);
+    }
+    .glow-btn:hover {
+      filter: brightness(1.06);
+    }
+    .nav-active {
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.16), rgba(16, 185, 129, 0.04));
+      border-left: 3px solid #059669;
+      color: #064e3b;
+      font-weight: 600;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f0fdf4; }
+    ::-webkit-scrollbar-thumb { background: rgba(16, 185, 129, 0.35); border-radius: 999px; }
+  </style>
+</head>
+<body class="p-2 sm:p-4 lg:p-5">
+  <div class="max-w-[1440px] mx-auto glass-panel rounded-3xl overflow-hidden shadow-xl border border-emerald-200/80">
+    <!-- Top Bar -->
+    <header class="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3.5 border-b border-emerald-100 bg-white">
+      <div class="flex items-center gap-3">
+        <!-- NeoGuard Cross & Care Hands Logo -->
+        <div class="w-9 h-9 rounded-xl bg-white/95 p-1 flex items-center justify-center shadow-[0_0_16px_rgba(16,185,129,0.35)] shrink-0">
+          <svg viewBox="0 0 64 64" class="w-full h-full">
+            <path d="M24 8h16a4 4 0 0 1 4 4v12h12a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H44v8l-12 6-12-6v-8H8a4 4 0 0 1-4-4V28a4 4 0 0 1 4-4h12V12a4 4 0 0 1 4-4z" fill="#0f764a"/>
+            <path d="M44 12v12h12a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H44v8l-12 6c2-12 10-22 10-34 0-6 1-12 2-16z" fill="#0b4d32"/>
+            <circle cx="32" cy="32" r="14" fill="#f0fdf4"/>
+            <path d="M18 33c3-6 9-10 15-9 3 1 5 2 7 4-4-1-8 0-11 2-3 2-7 3-11 3z" fill="#0b4d32"/>
+            <path d="M46 31c-3 6-9 10-15 9-3-1-5-2-7-4 4 1 8 0 11-2 3-2 7-3 11-3z" fill="#0f764a"/>
+            <circle cx="32" cy="32" r="4.5" fill="#0b4d32"/>
+          </svg>
+        </div>
+        <div>
+          <span class="font-bold text-sm sm:text-base tracking-tight text-emerald-950">NeoGuard</span>
+          <span class="ml-2 text-[11px] mono px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Room 04 • Live</span>
+        </div>
+        <button id="toggleAudioBtn" class="ml-1 sm:ml-3 px-3 py-1 rounded-full text-xs font-semibold glow-btn transition">
+          Audio: Off
+        </button>
+      </div>
+
+      <div class="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
+        <div class="relative flex-1 sm:w-64">
+          <input type="text" placeholder="Search sensor or event..." class="w-full bg-emerald-50/70 border border-emerald-200 rounded-full px-4 py-1.5 text-xs text-emerald-950 placeholder-emerald-600/50 focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="searchBtn" class="px-3.5 py-1.5 rounded-full text-xs font-semibold glow-btn flex items-center gap-1.5 transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            Search
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main 3-Column App Shell -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 min-h-[720px] bg-white">
+      <!-- Left Sidebar -->
+      <aside class="lg:col-span-2 border-b lg:border-b-0 lg:border-r border-emerald-100 bg-emerald-50/40 p-4 flex flex-col justify-between gap-4">
+        <div class="space-y-5">
+          <!-- Profile / Node Info -->
+          <div class="flex items-center gap-2.5 px-2">
+            <div class="w-9 h-9 rounded-full bg-white/95 p-0.5 flex items-center justify-center shrink-0">
+              <svg viewBox="0 0 64 64" class="w-full h-full">
+                <circle cx="32" cy="32" r="30" fill="#0f764a"/>
+                <path d="M56 14A30 30 0 0 1 12 52c8-2 20-8 30-18s12-16 14-20z" fill="#0b4d32"/>
+                <circle cx="32" cy="23" r="10.5" fill="#f0fdf4"/>
+                <path d="M15 47c0-7.5 7.6-12.5 17-12.5S49 39.5 49 47c0 3.5-7.6 6.5-17 6.5S15 50.5 15 47z" fill="#f0fdf4"/>
+              </svg>
+            </div>
+            <div class="leading-tight">
+              <div class="text-xs font-semibold text-emerald-950">Kenya Yuriska</div>
+              <div class="text-[10px] text-emerald-700/80 mono">NRP. 2042251077</div>
+            </div>
+          </div>
+
+          <!-- Nav Links -->
+          <nav class="space-y-1 text-xs font-medium" id="sidebarNav">
+            <div data-page="dashboard" class="nav-item nav-active px-3 py-2.5 rounded-r-xl flex items-center justify-between cursor-pointer transition">
+              <span>Dashboard</span>
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            </div>
+            <div data-page="optical" class="nav-item px-3 py-2 rounded-xl text-emerald-800/70 hover:text-emerald-950 hover:bg-emerald-100/60 cursor-pointer flex items-center justify-between transition">
+              <span>Optical ROI</span>
+              <span class="text-[10px] mono px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">15fps</span>
+            </div>
+            <div data-page="sensors" class="nav-item px-3 py-2 rounded-xl text-emerald-800/70 hover:text-emerald-950 hover:bg-emerald-100/60 cursor-pointer transition">
+              Sensors (S1–S4)
+            </div>
+            <div data-page="actuators" class="nav-item px-3 py-2 rounded-xl text-emerald-800/70 hover:text-emerald-950 hover:bg-emerald-100/60 cursor-pointer transition">
+              Actuators (A1–A3)
+            </div>
+            <div data-page="fsm" class="nav-item px-3 py-2 rounded-xl text-emerald-800/70 hover:text-emerald-950 hover:bg-emerald-100/60 cursor-pointer transition">
+              FSM / Flip-Flops
+            </div>
+            <div data-page="events" class="nav-item px-3 py-2 rounded-xl text-emerald-800/70 hover:text-emerald-950 hover:bg-emerald-100/60 cursor-pointer transition">
+              Event History
+            </div>
+          </nav>
+        </div>
+
+        <!-- Bottom Action Card -->
+        <div class="rounded-2xl p-3.5 bg-white border border-emerald-200 space-y-2.5 shadow-sm">
+          <div class="text-[11px] font-semibold text-emerald-950">Room Stabilization</div>
+          <p class="text-[10px] text-emerald-700/80 leading-relaxed">
+            Auto-drift sampling active for Room 04 telemetry.
+          </p>
+          <button id="toggleDistressBtn" class="w-full py-1.5 rounded-xl text-[11px] font-semibold bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 transition">
+            Trigger Test Alert
+          </button>
+        </div>
+      </aside>
+
+      <!-- Center Main Workspace -->
+      <main id="mainWorkspace" class="lg:col-span-7 p-4 sm:p-6 space-y-6 bg-[#f9fdfb]">
+        <!-- PAGE 1: DASHBOARD -->
+        <section id="page-dashboard" class="page-view space-y-6">
+          <!-- Section Title -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h1 class="text-lg sm:text-xl font-bold text-emerald-950 tracking-tight">Live Room Telemetry</h1>
+              <p class="text-xs text-emerald-700/80 mt-0.5">Real-time environmental readings &amp; minimized Boolean status</p>
+            </div>
+            <div class="flex items-center gap-2 text-[11px] mono">
+              <span class="px-2.5 py-1 rounded-full bg-white border border-emerald-200 text-emerald-800">Sampling: 1 Hz</span>
+              <span id="hexStatePill" class="px-2.5 py-1 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-800">State: 0000 (0x0)</span>
+            </div>
+          </div>
+
+          <!-- 3 Glowing Sensor Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-stretch">
+            <!-- S1: DHT22 -->
+            <div id="cardS1" class="card-emerald rounded-2xl p-4 flex flex-col justify-between gap-2 h-full">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <div class="w-9 h-9 rounded-xl bg-white/95 p-1 flex items-center justify-center shrink-0">
+                    <svg viewBox="0 0 64 64" class="w-full h-full">
+                      <path d="M24 6h16l6 12H18L24 6z" fill="#0f764a"/>
+                      <circle cx="32" cy="12" r="3" fill="#f0fdf4"/>
+                      <rect x="14" y="18" width="36" height="34" rx="4" fill="#0f764a"/>
+                      <path d="M50 28v20a4 4 0 0 1-4 4H20c14-4 25-12 30-24z" fill="#0b4d32"/>
+                      <g fill="#f0fdf4">
+                        <rect x="19" y="23" width="4" height="4" rx="0.8"/><rect x="26" y="23" width="4" height="4" rx="0.8"/><rect x="33" y="23" width="4" height="4" rx="0.8"/><rect x="40" y="23" width="4" height="4" rx="0.8"/>
+                        <rect x="19" y="30" width="4" height="4" rx="0.8"/><rect x="26" y="30" width="4" height="4" rx="0.8"/><rect x="33" y="30" width="4" height="4" rx="0.8"/><rect x="40" y="30" width="4" height="4" rx="0.8"/>
+                        <rect x="19" y="37" width="4" height="4" rx="0.8"/><rect x="26" y="37" width="4" height="4" rx="0.8"/><rect x="33" y="37" width="4" height="4" rx="0.8"/><rect x="40" y="37" width="4" height="4" rx="0.8"/>
+                        <rect x="19" y="44" width="4" height="4" rx="0.8"/><rect x="26" y="44" width="4" height="4" rx="0.8"/><rect x="33" y="44" width="4" height="4" rx="0.8"/><rect x="40" y="44" width="4" height="4" rx="0.8"/>
+                      </g>
+                      <g fill="#0f764a">
+                        <rect x="20" y="52" width="3" height="9" rx="1"/><rect x="27" y="52" width="3" height="9" rx="1"/><rect x="34" y="52" width="3" height="9" rx="1"/><rect x="41" y="52" width="3" height="9" rx="1"/>
+                      </g>
+                    </svg>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="text-xs font-semibold text-emerald-950 truncate">DHT22 Humidity</div>
+                    <div class="text-[10px] text-emerald-700/70 truncate">Cabin Humidity • 40–60%</div>
+                  </div>
+                </div>
+                <span id="flagS1" class="mono text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 shrink-0">0</span>
+              </div>
+              <div class="mt-1">
+                <div id="valS1" class="text-2xl font-bold text-emerald-950 tracking-tight mono">51.2%</div>
+                <div id="subS1" class="text-[10px] text-emerald-600 mt-0.5">● Optimal cabin RH</div>
+              </div>
+              <canvas id="sparkS1" class="w-full h-12 mt-1"></canvas>
+            </div>
+
+            <!-- S2: DS18B20 -->
+            <div id="cardS2" class="card-emerald rounded-2xl p-4 flex flex-col justify-between gap-2 h-full">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <div class="w-9 h-9 rounded-xl bg-white/95 p-1 flex items-center justify-center shrink-0">
+                    <svg viewBox="0 0 64 64" class="w-full h-full">
+                      <ellipse cx="34" cy="22" rx="17" ry="9" fill="none" stroke="#0f764a" stroke-width="4"/>
+                      <ellipse cx="34" cy="26" rx="17" ry="9" fill="none" stroke="#0b4d32" stroke-width="3.5"/>
+                      <path d="M18 22C12 18 11 12 11 7M21 20C16 16 15 11 15 7M24 19C20 15 19 11 19 8" fill="none" stroke="#0f764a" stroke-width="2" stroke-linecap="round"/>
+                      <path d="M18 32c-2 8 3 12 9 15" fill="none" stroke="#0b4d32" stroke-width="4" stroke-linecap="round"/>
+                      <rect x="25" y="42" width="28" height="10" rx="5" transform="rotate(24 39 47)" fill="#0f764a"/>
+                      <line x1="36" y1="41" x2="32" y2="51" stroke="#f0fdf4" stroke-width="1.8"/>
+                    </svg>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="text-xs font-semibold text-emerald-950 truncate">DS18B20 Skin</div>
+                    <div class="text-[10px] text-emerald-700/70 truncate">Skin Temperature • &ge; 36.5°C</div>
+                  </div>
+                </div>
+                <span id="flagS2" class="mono text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 shrink-0">0</span>
+              </div>
+              <div class="mt-1">
+                <div id="valS2" class="text-2xl font-bold text-emerald-950 tracking-tight mono">36.8°C</div>
+                <div id="subS2" class="text-[10px] text-emerald-600 mt-0.5">● Normothermic</div>
+              </div>
+              <canvas id="sparkS2" class="w-full h-12 mt-1"></canvas>
+            </div>
+
+          <!-- S3: MAX30205 -->
+          <div id="cardS3" class="card-emerald rounded-2xl p-4 flex flex-col justify-between gap-2 h-full">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-white/95 p-1 flex items-center justify-center shrink-0">
+                  <svg viewBox="0 0 64 64" class="w-full h-full">
+                    <rect x="6" y="10" width="52" height="44" rx="7" fill="#0f764a"/>
+                    <path d="M58 22v25a7 7 0 0 1-7 7H14c18-2 36-13 44-32z" fill="#0b4d32"/>
+                    <circle cx="13" cy="17" r="3" fill="#f0fdf4"/><circle cx="51" cy="17" r="3" fill="#f0fdf4"/>
+                    <rect x="28" y="26" width="18" height="14" rx="3" fill="none" stroke="#f0fdf4" stroke-width="2.5"/>
+                    <rect x="31" y="29" width="6" height="8" rx="1" fill="#f0fdf4"/>
+                    <rect x="39" y="29" width="4" height="3.5" rx="0.8" fill="#f0fdf4"/>
+                    <circle cx="41" cy="35" r="1.5" fill="#f0fdf4"/>
+                    <g fill="#f0fdf4">
+                      <circle cx="12" cy="48" r="2.6"/><circle cx="19" cy="48" r="2.6"/><circle cx="26" cy="48" r="2.6"/><circle cx="33" cy="48" r="2.6"/><circle cx="40" cy="48" r="2.6"/><circle cx="47" cy="48" r="2.6"/><circle cx="54" cy="48" r="2.6"/>
+                    </g>
+                  </svg>
+                </div>
+                <div class="min-w-0">
+                  <div class="text-xs font-semibold text-emerald-950 truncate">MAX30205 Ref</div>
+                  <div class="text-[10px] text-emerald-700/70 truncate">Core Reference Temp</div>
+                </div>
+              </div>
+              <span id="flagS3" class="mono text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 shrink-0">0</span>
+            </div>
+            <div class="mt-1">
+              <div id="valS3" class="text-2xl font-bold text-emerald-950 tracking-tight mono">36.9°C</div>
+              <div id="subS3" class="text-[10px] text-emerald-600 mt-0.5">● Core stable</div>
+            </div>
+            <canvas id="sparkS3" class="w-full h-12 mt-1"></canvas>
+          </div>
+        </div>
+
+        <!-- Event History Table (matching reference Trade History) -->
+        <div class="card-emerald rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-bold text-emerald-950">System Event History</h2>
+            <div class="flex items-center gap-3 text-xs text-emerald-700/70">
+              <span class="text-emerald-700 border-b-2 border-emerald-500 pb-0.5 font-semibold">All Events</span>
+              <span>Thermal</span>
+              <span>Optical</span>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="text-[10px] uppercase tracking-wider text-emerald-700/70 border-b border-emerald-200">
+                  <th class="py-2 pr-3">Time</th>
+                  <th class="py-2 pr-3">Vector</th>
+                  <th class="py-2 pr-3">Sensor Readings</th>
+                  <th class="py-2 pr-3">Actuators</th>
+                  <th class="py-2 text-right">Status</th>
+                </tr>
+              </thead>
+              <tbody id="eventTableBody" class="divide-y divide-emerald-100 mono text-[11px]">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+        </section>
+
+        <!-- PAGE 2: OPTICAL ROI (ENLARGED IMAGE PROCESSING) -->
+        <section id="page-optical" class="page-view hidden space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h1 class="text-lg sm:text-xl font-bold text-emerald-950 tracking-tight">Optical Vision &amp; Image Processing (S4)</h1>
+              <p class="text-xs text-emerald-700/80 mt-0.5">Enlarged CMOS ROI frame-differencing &amp; chrominance distress analysis</p>
+            </div>
+            <span class="mono text-[11px] px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">320×240 • 15 fps</span>
+          </div>
+
+          <div class="card-teal-hero rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="relative w-full h-72 sm:h-80 rounded-xl overflow-hidden border border-teal-400/40 bg-[#03090a]">
+              <canvas id="visionCanvasLarge" class="w-full h-full block"></canvas>
+              <div class="absolute top-3 left-3 mono text-[10px] px-2.5 py-1 rounded-full bg-black/70 text-teal-200 border border-teal-400/40">
+                ROI: Chest &amp; Facial Zone • Active Tracking
+              </div>
+              <div id="visionLargeMetrics" class="absolute bottom-3 right-3 mono text-xs px-3 py-1 rounded-lg bg-black/75 text-teal-200 border border-teal-400/40">
+                Em: 0.12 | ΔC: 0.03 | S4: 0
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div class="rounded-xl bg-black/30 border border-teal-500/30 p-3">
+                <div class="text-teal-200/70 text-[10px] uppercase tracking-wider">Motion Energy (Em)</div>
+                <div id="optEmVal" class="mono text-lg font-bold text-white mt-0.5">0.12</div>
+                <div class="text-[10px] text-teal-300/80">Threshold τm = 0.65</div>
+              </div>
+              <div class="rounded-xl bg-black/30 border border-teal-500/30 p-3">
+                <div class="text-teal-200/70 text-[10px] uppercase tracking-wider">Chrominance Shift (ΔC)</div>
+                <div id="optDcVal" class="mono text-lg font-bold text-white mt-0.5">0.03</div>
+                <div class="text-[10px] text-teal-300/80">Threshold τc = 0.12</div>
+              </div>
+              <div class="rounded-xl bg-black/30 border border-teal-500/30 p-3">
+                <div class="text-teal-200/70 text-[10px] uppercase tracking-wider">Classification (S4)</div>
+                <div id="optStateVal" class="mono text-lg font-bold text-emerald-300 mt-0.5">0 • Calm</div>
+                <div class="text-[10px] text-teal-300/80">Frame diff + RGB→YCbCr</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-emerald rounded-2xl p-4 sm:p-5 space-y-2 text-xs text-emerald-900">
+            <h2 class="font-bold text-sm text-emerald-950">Image Processing Pipeline (Pengolahan Citra)</h2>
+            <p class="leading-relaxed">1. <strong>Frame Acquisition:</strong> CMOS sensor captures 320×240 frames at 15 fps (~66.7 ms/frame) focused on the infant's chest and face.</p>
+            <p class="leading-relaxed">2. <strong>Frame Differencing &amp; Motion Energy:</strong> Computes normalized absolute pixel difference <span class="mono font-semibold">Em(k) = Σ|I(k) - I(k-1)| / N</span> to detect agitation or prolonged apnea.</p>
+            <p class="leading-relaxed">3. <strong>Chrominance Shift (ΔC):</strong> Evaluates skin-tone deviation in YCbCr space to flag potential cyanosis or distress transitions, outputting binary flag <span class="mono font-semibold">S4 = (Em &gt; 0.65) OR (ΔC &gt; 0.12)</span>.</p>
+          </div>
+        </section>
+
+        <!-- PAGE 3: SENSORS (S1-S4) DATASHEET SPECS -->
+        <section id="page-sensors" class="page-view hidden space-y-5">
+          <div>
+            <h1 class="text-lg sm:text-xl font-bold text-emerald-950 tracking-tight">Sensor Specifications (Datasheet)</h1>
+            <p class="text-xs text-emerald-700/80 mt-0.5">Electrical, accuracy, sampling, and logic threshold details for S1–S4</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs items-stretch">
+            <div class="card-emerald rounded-2xl p-4 flex flex-col justify-between gap-3 h-full">
+              <div class="flex items-start justify-between gap-2">
+                <h2 class="font-bold text-sm text-emerald-950 leading-snug">DHT22 (S1) — Cabin Humidity</h2>
+                <span class="mono text-[10px] px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 shrink-0 whitespace-nowrap">Single-bus</span>
+              </div>
+              <div class="grid grid-cols-2 gap-x-3 gap-y-2.5 text-[11px]">
+                <div class="min-w-0"><span class="text-emerald-700/70 block">Operating Range</span><strong class="text-emerald-950">0–100% RH / -40 to 80°C</strong></div>
+                <div class="min-w-0"><span class="text-emerald-700/70 block">Supply / Current</span><strong class="text-emerald-950">3.3V–5V DC / ~1.5 mA</strong></div>
+                <div class="min-w-0"><span class="text-emerald-700/70 block">Accuracy</span><strong class="text-emerald-950">±2% RH / ±0.5°C</strong></div>
+                <div class="min-w-0"><span class="text-emerald-700/70 block">Sampling Rate</span><strong class="text-emerald-950">0.5 Hz (2 s interval)</strong></div>
+              </div>
+              <div class="text-[11px] bg-white border border-emerald-200 rounded-xl p-2.5 mono leading-relaxed">
+                Logic 0: 40–60% RH &nbsp;|&nbsp; Logic 1: &lt;40% or &gt;60% RH
+              </div>
+            </div>
+
+            <div class="card-emerald rounded-2xl p-4 flex flex-col justify-between gap-3 h-full">
+              <div class="flex items-start justify-between gap-2">
+                <h2 class="font-bold text-sm text-emerald-950 leading-snug">DS18B20 (S2) — Skin Temp</h2>
+                <span class="mono text-[10px] px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 shrink-0 whitespace-nowrap">1-Wire</span>
+              </div>
+              <div class="grid grid-cols-2 gap-x-3 gap-y-2.5 text-[11px]">
+                <div class="min-w-0"><span class="text-emerald-700/70 block">Operating Range</span><strong class="text-emerald-950">-55°C to +125°C</strong></div>
+                <div class="min-w-0"><span class="text-emerald-700/70 block">Supply / Current</span><strong class="text-emerald-950">3.0V–5.5V / ~1.0 mA</strong></div>
+                <div class="min-w-0"><span class="text-emerald-700/70 block">Accuracy</span><strong class="text-emerald-950">±0.5°C (-10 to +85°C)</strong></div>
+                <div class="min-w-0"><span class="text-emerald-700/70 block">Sampling Rate</span><strong class="text-emerald-950">1 Hz (12-bit, 750 ms)</strong></div>
+              </div>
+              <div class="text-[11px] bg-white border border-emerald-200 rounded-xl p-2.5 mono leading-relaxed">
+                Logic 0: T_skin ≥ 36.5°C &nbsp;|&nbsp; Logic 1: T_skin &lt; 36.5°C
+              </div>
+            </div>
+
+            <div class="card-emerald rounded-2xl p-4 flex flex-col justify-between gap-3 h-full">
+              <div class="flex items-start justify-between gap-2">
+                <h2 class="font-bold text-sm text-emerald-950 leading-snug">MAX30205 (S3) — Ref Temp</h2>
+                <span class="mono text-[10px] px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 shrink-0 whitespace-nowrap">I²C</span>
+              </div>
+              <div class="grid grid-cols-2 gap-x-3 gap-y-2.5 text-[11px]">
+                <div class="min-w-0"><span class="text-emerald-700/70 block">Operating Range</span><strong class="text-emerald-950">0°C to +50°C</strong></div>
+                <div class="min-w-0"><span class="text-emerald-700/70 block">Supply / Current</span><strong class="text-emerald-950">2.7V–3.3V / ~600 µA</strong></div>
+                <div class="min-w-0"><span class="text-emerald-700/70 block">Accuracy</span><strong class="text-emerald-950">±0.1°C (Clinical grade)</strong></div>
+                <div class="min-w-0"><span class="text-emerald-700/70 block">Sampling Rate</span><strong class="text-emerald-950">10 Hz (400 kHz I²C)</strong></div>
+              </div>
+              <div class="text-[11px] bg-white border border-emerald-200 rounded-xl p-2.5 mono leading-relaxed">
+                Logic 0: 36.0–37.5°C &nbsp;|&nbsp; Logic 1: Outside range
+              </div>
+            </div>
+
+            <div class="card-emerald rounded-2xl p-4 flex flex-col justify-between gap-3 h-full">
+              <div class="flex items-start justify-between gap-2">
+                <h2 class="font-bold text-sm text-emerald-950 leading-snug">CMOS Image (S4) — Vision</h2>
+                <span class="mono text-[10px] px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 shrink-0 whitespace-nowrap">Digital In</span>
+              </div>
+              <div class="grid grid-cols-2 gap-x-3 gap-y-2.5 text-[11px]">
+                <div class="min-w-0"><span class="text-emerald-700/70 block">Resolution</span><strong class="text-emerald-950">320×240 ROI Frame</strong></div>
+                <div class="min-w-0"><span class="text-emerald-700/70 block">Supply / Current</span><strong class="text-emerald-950">3.3V DC / ~45 mA</strong></div>
+                <div class="min-w-0"><span class="text-emerald-700/70 block">Detection Method</span><strong class="text-emerald-950">Motion + YCbCr ΔC</strong></div>
+                <div class="min-w-0"><span class="text-emerald-700/70 block">Frame Rate</span><strong class="text-emerald-950">15 fps (66.7 ms)</strong></div>
+              </div>
+              <div class="text-[11px] bg-white border border-emerald-200 rounded-xl p-2.5 mono leading-relaxed">
+                Logic 0: Calm / Normal &nbsp;|&nbsp; Logic 1: Distress / Apnea
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAGE 4: ACTUATORS (A1-A3) DATASHEET SPECS -->
+        <section id="page-actuators" class="page-view hidden space-y-5">
+          <div>
+            <h1 class="text-lg sm:text-xl font-bold text-emerald-950 tracking-tight">Actuator Specifications &amp; Protection</h1>
+            <p class="text-xs text-emerald-700/80 mt-0.5">Prototype indicators, resistor calculations, and driver limits for A1–A3</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs items-stretch">
+            <div class="card-emerald rounded-2xl p-4 flex flex-col justify-between gap-3 h-full">
+              <div class="space-y-1.5">
+                <div class="font-bold text-sm text-emerald-950">A1 — Heater LED (Red)</div>
+                <div class="mono text-[10px] text-emerald-700 bg-emerald-50 border border-emerald-200/80 rounded-lg px-2 py-1 inline-block">A1 = S2</div>
+                <p class="text-[11px] text-emerald-900/80 leading-relaxed pt-1">Represents the silicone heater pad inside the transport cabin.</p>
+              </div>
+              <div class="bg-white border border-emerald-200 rounded-xl p-2.5 text-[11px] mono leading-relaxed">
+                R = (3.3V - 2.0V) / 0.006A<br>R = 216Ω → 220Ω | I_f ≈ 5.9 mA
+              </div>
+            </div>
+            <div class="card-emerald rounded-2xl p-4 flex flex-col justify-between gap-3 h-full">
+              <div class="space-y-1.5">
+                <div class="font-bold text-sm text-emerald-950">A2 — O₂ Pump LED (Green)</div>
+                <div class="mono text-[10px] text-emerald-700 bg-emerald-50 border border-emerald-200/80 rounded-lg px-2 py-1 inline-block">A2 = S3 + S1·S4</div>
+                <p class="text-[11px] text-emerald-900/80 leading-relaxed pt-1">Represents the micro oxygen pump activation indicator.</p>
+              </div>
+              <div class="bg-white border border-emerald-200 rounded-xl p-2.5 text-[11px] mono leading-relaxed">
+                R = (3.3V - 2.0V) / 0.006A<br>R = 216Ω → 220Ω | I_f ≈ 5.9 mA
+              </div>
+            </div>
+            <div class="card-emerald rounded-2xl p-4 flex flex-col justify-between gap-3 h-full">
+              <div class="space-y-1.5">
+                <div class="font-bold text-sm text-emerald-950">A3 — Active Buzzer</div>
+                <div class="mono text-[10px] text-emerald-700 bg-emerald-50 border border-emerald-200/80 rounded-lg px-2 py-1 inline-block">A3 = S1 + S3 + S4</div>
+                <p class="text-[11px] text-emerald-900/80 leading-relaxed pt-1">Piezoelectric 85 dB alarm driven directly or via 2N2222 NPN transistor.</p>
+              </div>
+              <div class="bg-white border border-emerald-200 rounded-xl p-2.5 text-[11px] mono leading-relaxed">
+                V_op: 3.3V–5V DC | I_max: ~30 mA<br>Base R: 1 kΩ (if NPN used)
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAGE 5: FSM / FLIP-FLOPS & 16-STATE TRUTH TABLE -->
+        <section id="page-fsm" class="page-view hidden space-y-5">
+          <div>
+            <h1 class="text-lg sm:text-xl font-bold text-emerald-950 tracking-tight">FSM, Flip-Flops &amp; 16-State Truth Table</h1>
+            <p class="text-xs text-emerald-700/80 mt-0.5">Complete combinational mapping (0000 to 1111) and minimized excitation equations</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-[11px] mono items-stretch">
+            <div class="card-emerald rounded-2xl p-4 flex flex-col gap-1.5 h-full">
+              <div class="font-bold text-xs text-emerald-950 mb-1">K-Map / Quine-McCluskey SOP</div>
+              <div class="bg-white border border-emerald-200/80 rounded-lg px-2.5 py-1.5">A1 (Heater)  = S2</div>
+              <div class="bg-white border border-emerald-200/80 rounded-lg px-2.5 py-1.5">A2 (O₂ Pump) = S3 + S1·S4</div>
+              <div class="bg-white border border-emerald-200/80 rounded-lg px-2.5 py-1.5">A3 (Buzzer)  = S1 + S3 + S4</div>
+            </div>
+            <div class="card-emerald rounded-2xl p-4 flex flex-col gap-1.5 h-full">
+              <div class="font-bold text-xs text-emerald-950 mb-1">Flip-Flop Equations (F = S1+S3+S4)</div>
+              <div class="bg-white border border-emerald-200/80 rounded-lg px-2.5 py-1.5">D-FF : D1 = F &nbsp;|&nbsp; D0 = S2·F' + S1·S3</div>
+              <div class="bg-white border border-emerald-200/80 rounded-lg px-2.5 py-1.5">SR-FF: S1 = F·Q1', R1 = F'·Q1</div>
+              <div class="bg-white border border-emerald-200/80 rounded-lg px-2.5 py-1.5">JK-FF: J1 = F, K1 = F' &nbsp;|&nbsp; T-FF: T1 = Q1⊕F</div>
+            </div>
+          </div>
+
+          <div class="card-emerald rounded-2xl p-4 sm:p-5 overflow-x-auto">
+            <table class="w-full min-w-[460px] text-left border-collapse text-xs">
+              <thead>
+                <tr class="text-[10px] uppercase tracking-wider text-emerald-700/80 border-b border-emerald-200">
+                  <th class="py-2 pr-3 whitespace-nowrap">Hex</th>
+                  <th class="py-2 pr-3 whitespace-nowrap">S1 S2 S3 S4</th>
+                  <th class="py-2 pr-3 whitespace-nowrap">A1 A2 A3</th>
+                  <th class="py-2">Clinical Meaning</th>
+                </tr>
+              </thead>
+              <tbody id="fullTruthTableBody" class="divide-y divide-emerald-100 mono text-[11px]"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- PAGE 6: EVENT HISTORY -->
+        <section id="page-events" class="page-view hidden space-y-5">
+          <div>
+            <h1 class="text-lg sm:text-xl font-bold text-emerald-950 tracking-tight">System Event History Log</h1>
+            <p class="text-xs text-emerald-700/80 mt-0.5">Live telemetry archive sampled every 1.4 s</p>
+          </div>
+          <div class="card-emerald rounded-2xl p-4 sm:p-5 overflow-x-auto">
+            <table class="w-full min-w-[520px] text-left border-collapse text-xs">
+              <thead>
+                <tr class="text-[10px] uppercase tracking-wider text-emerald-700/70 border-b border-emerald-200">
+                  <th class="py-2 pr-3 whitespace-nowrap">Time</th>
+                  <th class="py-2 pr-3 whitespace-nowrap">Vector</th>
+                  <th class="py-2 pr-3 whitespace-nowrap">Sensor Readings</th>
+                  <th class="py-2 pr-3 whitespace-nowrap">Actuators</th>
+                  <th class="py-2 text-right whitespace-nowrap">Status</th>
+                </tr>
+              </thead>
+              <tbody id="eventTableBodyFull" class="divide-y divide-emerald-100 mono text-[11px]"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+
+      <!-- Right Panel: Optical Vision Feed + Radial Gauge -->
+      <aside id="rightPanel" class="lg:col-span-3 border-t lg:border-t-0 lg:border-l border-emerald-100 bg-white p-4 sm:p-5 flex flex-col gap-5">
+        <!-- Optical Vision Hero Card (kept rich emerald dark card like reference) -->
+        <div class="card-teal-hero rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-teal-400 animate-pulse"></span>
+              <span class="text-xs font-bold text-white">Optical Vision (S4)</span>
+            </div>
+            <span id="visionBadge" class="mono text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+              LOCKED
+            </span>
+          </div>
+
+          <!-- Live CMOS ROI Canvas -->
+          <div class="relative w-full h-40 rounded-xl overflow-hidden border border-teal-500/30 bg-[#040c0d]">
+            <canvas id="visionCanvas" class="w-full h-full block"></canvas>
+            <div id="visionMetrics" class="absolute bottom-2 right-2 mono text-[10px] px-2 py-0.5 rounded bg-black/70 text-teal-200 border border-teal-500/30">
+              Em: 0.12 | ΔC: 0.03
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="text-teal-200/70">Motion Energy (τ=0.65)</span>
+              <span id="postureLabel" class="mono font-semibold text-emerald-400">Calm</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden">
+              <div id="motionBar" class="h-full bg-teal-400 transition-all duration-300" style="width: 18%;"></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button id="roiToggleBtn" class="py-1.5 rounded-xl text-[11px] font-semibold glow-btn">ROI Active</button>
+            <button id="calmBtn" class="py-1.5 rounded-xl text-[11px] font-semibold bg-[#0b1f21] text-teal-200 border border-teal-500/25 hover:bg-[#112c2f]">Reset Calm</button>
+          </div>
+        </div>
+
+        <!-- Actuator Status & Stability Gauge (matching reference Total Asset donut) -->
+        <div class="card-emerald rounded-2xl p-4 space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-emerald-950">Stability Index</span>
+            <span class="mono text-[10px] text-emerald-700">Quantum O(1)</span>
+          </div>
+
+          <div class="flex items-center gap-4">
+            <div class="relative w-24 h-24 shrink-0">
+              <svg viewBox="0 0 100 100" class="w-full h-full -rotate-90">
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#d1fae5" stroke-width="10"/>
+                <circle id="stabilityArc" cx="50" cy="50" r="40" fill="none" stroke="#10b981" stroke-width="10" stroke-linecap="round" stroke-dasharray="251.2" stroke-dashoffset="18"/>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="stabilityPct" class="text-base font-bold text-emerald-950 mono">93%</span>
+                <span class="text-[9px] text-emerald-700">SAFE</span>
+              </div>
+            </div>
+
+            <div class="flex-1 space-y-2 text-[11px]">
+              <div class="flex items-center justify-between">
+                <span class="text-emerald-900/80">A1 Heater</span>
+                <span id="a1Pill" class="mono text-[10px] px-2 py-0.5 rounded bg-slate-100 text-slate-500">OFF</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-emerald-900/80">A2 O₂ Pump</span>
+                <span id="a2Pill" class="mono text-[10px] px-2 py-0.5 rounded bg-slate-100 text-slate-500">OFF</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-emerald-900/80">A3 Buzzer</span>
+                <span id="a3Pill" class="mono text-[10px] px-2 py-0.5 rounded bg-slate-100 text-slate-500">OFF</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    // Room dummy data state
+    let s1Val = 51.2; // DHT22 %RH
+    let s2Val = 36.8; // DS18B20 °C
+    let s3Val = 36.9; // MAX30205 °C
+    let s4Bit = 0;    // Image Sensor flag
+    let forceAlert = false;
+    let isStabilizing = false;
+    let stabilizeTimer = null;
+    let stabilizeSeconds = 0;
+    let showRoi = true;
+    let audioEnabled = false;
+    let audioCtx = null;
+    let buzzerOsc = null;
+    let buzzerGain = null;
+    let visionPhase = 0;
+
+    const histS1 = Array(28).fill(51.2);
+    const histS2 = Array(28).fill(36.8);
+    const histS3 = Array(28).fill(36.9);
+    const events = [];
+
+    // Quantum-inspired bit-parallel kernel
+    function quantumEval(sVec) {
+      const mask = 1 << (sVec & 0x0F);
+      const a1 = (mask & 0xF0F0) ? 1 : 0; // S2
+      const a2 = (mask & 0xEEEE) ? 1 : 0; // S3 + S1*S4
+      const a3 = (mask & 0xFFFE) ? 1 : 0; // S1 + S3 + S4
+      return { a1, a2, a3 };
+    }
+    function setBuzzer(isOn) {
+      if (!audioEnabled || !isOn) {
+        if (buzzerGain && audioCtx) {
+          buzzerGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.015);
+        }
+        return;
+      }
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        if (!buzzerOsc) {
+          buzzerOsc = audioCtx.createOscillator();
+          buzzerGain = audioCtx.createGain();
+          buzzerOsc.type = 'square';
+          buzzerOsc.frequency.setValueAtTime(2700, audioCtx.currentTime);
+          buzzerGain.gain.setValueAtTime(0, audioCtx.currentTime);
+          buzzerOsc.connect(buzzerGain);
+          buzzerGain.connect(audioCtx.destination);
+          buzzerOsc.start();
+        }
+        buzzerGain.gain.setTargetAtTime(0.06, audioCtx.currentTime, 0.015);
+      } catch (e) {}
+    }
+
+    function drawSparkline(canvasId, data, min, max, color, fillColor) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0) return;
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.beginPath();
+      data.forEach((v, i) => {
+        const x = (i / (data.length - 1)) * w;
+        const y = h - 4 - ((v - min) / (max - min)) * (h - 8);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.lineTo(w, h);
+      ctx.lineTo(0, h);
+      ctx.closePath();
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, fillColor);
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = grad;
+      ctx.fill();
+    }
+
+    function drawVisionFeed() {
+      const canvas = document.getElementById('visionCanvas');
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width === 0) return;
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+
+      // Dark teal optical IR background
+      const bg = ctx.createRadialGradient(w * 0.5, h * 0.5, 10, w * 0.5, h * 0.5, w * 0.65);
+      bg.addColorStop(0, '#0f2b2e');
+      bg.addColorStop(1, '#03090a');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      // Scanlines
+      ctx.fillStyle = 'rgba(45, 212, 191, 0.04)';
+      for (let y = 0; y < h; y += 4) ctx.fillRect(0, y, w, 1);
+
+      visionPhase += s4Bit ? 0.28 : 0.07;
+      const breath = Math.sin(visionPhase) * (s4Bit ? 8 : 3.5);
+      const cx = w * 0.5 + (s4Bit ? Math.sin(visionPhase * 1.3) * 6 : 0);
+      const cy = h * 0.52;
+
+      // Thermal blob
+      const blob = ctx.createRadialGradient(cx, cy, 4, cx, cy, 38 + breath);
+      if (s4Bit) {
+        blob.addColorStop(0, 'rgba(244, 63, 94, 0.9)');
+        blob.addColorStop(0.55, 'rgba(251, 146, 60, 0.35)');
+        blob.addColorStop(1, 'rgba(0,0,0,0)');
+      } else {
+        blob.addColorStop(0, 'rgba(45, 212, 191, 0.85)');
+        blob.addColorStop(0.55, 'rgba(16, 185, 129, 0.25)');
+        blob.addColorStop(1, 'rgba(0,0,0,0)');
+      }
+      ctx.fillStyle = blob;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, 48 + breath * 0.5, 28 + breath * 0.4, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // ROI Box
+      if (showRoi) {
+        ctx.strokeStyle = s4Bit ? '#f43f5e' : '#2dd4bf';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([6, 4]);
+        ctx.strokeRect(cx - 56, cy - 36, 112, 72);
+        ctx.setLineDash([]);
+      }
+
+      const em = s4Bit ? 0.68 + Math.random() * 0.22 : 0.10 + Math.random() * 0.14;
+      const dc = s4Bit ? 0.14 + Math.random() * 0.06 : 0.02 + Math.random() * 0.03;
+      document.getElementById('visionMetrics').textContent = `Em: ${em.toFixed(2)} | ΔC: ${dc.toFixed(2)}`;
+      document.getElementById('motionBar').style.width = `${Math.min(100, Math.round(em * 100))}%`;
+      document.getElementById('motionBar').className = s4Bit
+        ? 'h-full bg-rose-500 transition-all duration-300'
+        : 'h-full bg-teal-400 transition-all duration-300';
+      document.getElementById('postureLabel').textContent = s4Bit ? 'Distress' : 'Calm';
+      document.getElementById('postureLabel').className = s4Bit ? 'mono font-semibold text-rose-400' : 'mono font-semibold text-emerald-400';
+      document.getElementById('visionBadge').textContent = s4Bit ? 'ALERT' : 'LOCKED';
+      document.getElementById('visionBadge').className = s4Bit
+        ? 'mono text-[10px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40'
+        : 'mono text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+    }
+
+    function updateCardStyle(cardId, flagId, subId, isAlert, okText, alertText) {
+      const card = document.getElementById(cardId);
+      const flag = document.getElementById(flagId);
+      const sub = document.getElementById(subId);
+      if (card) {
+        card.className = isAlert
+          ? 'card-rose rounded-2xl p-4 flex flex-col justify-between gap-2'
+          : 'card-emerald rounded-2xl p-4 flex flex-col justify-between gap-2';
+      }
+      if (flag) {
+        flag.textContent = isAlert ? '1' : '0';
+        flag.className = isAlert
+          ? 'mono text-[10px] px-1.5 py-0.5 rounded bg-rose-100 text-rose-700'
+          : 'mono text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700';
+      }
+      if (sub) {
+        sub.textContent = isAlert ? alertText : okText;
+        sub.className = isAlert
+          ? 'text-[10px] text-rose-600 mt-0.5'
+          : 'text-[10px] text-emerald-600 mt-0.5';
+      }
+    }
+
+    function setPill(id, isOn, activeCls) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = isOn ? 'ON' : 'OFF';
+      el.className = isOn
+        ? `mono text-[10px] px-2 py-0.5 rounded ${activeCls}`
+        : 'mono text-[10px] px-2 py-0.5 rounded bg-slate-100 text-slate-500';
+    }
+
+    function updateRoomData() {
+      if (forceAlert) {
+        s1Val = +(63.4 + (Math.random() - 0.5) * 1.4).toFixed(1);
+        s2Val = +(36.1 + (Math.random() - 0.5) * 0.2).toFixed(1);
+        s3Val = +(37.7 + (Math.random() - 0.5) * 0.2).toFixed(1);
+        s4Bit = 1;
+      } else if (isStabilizing) {
+        // Gradually converge room telemetry back to safe baseline
+        s1Val = +(s1Val + (51.0 - s1Val) * 0.35).toFixed(1);
+        s2Val = +(s2Val + (36.8 - s2Val) * 0.35).toFixed(1);
+        s3Val = +(s3Val + (36.9 - s3Val) * 0.35).toFixed(1);
+        s4Bit = stabilizeSeconds > 2 ? 1 : 0;
+      } else {
+        s1Val = +(51.0 + Math.sin(Date.now() / 4000) * 3.5 + (Math.random() - 0.5) * 0.8).toFixed(1);
+        s2Val = +(36.8 + Math.sin(Date.now() / 5500) * 0.2 + (Math.random() - 0.5) * 0.1).toFixed(1);
+        s3Val = +(36.9 + Math.cos(Date.now() / 5000) * 0.15 + (Math.random() - 0.5) * 0.1).toFixed(1);
+        s4Bit = 0;
+      }
+
+      histS1.push(s1Val); histS1.shift();
+      histS2.push(s2Val); histS2.shift();
+      histS3.push(s3Val); histS3.shift();
+
+      const s1 = (s1Val < 40 || s1Val > 60) ? 1 : 0;
+      const s2 = (s2Val < 36.5) ? 1 : 0;
+      const s3 = (s3Val < 36.0 || s3Val > 37.5) ? 1 : 0;
+      const vec = (s1 << 3) | (s2 << 2) | (s3 << 1) | s4Bit;
+      const bin = vec.toString(2).padStart(4, '0');
+      const hex = vec.toString(16).toUpperCase();
+      const { a1, a2, a3 } = quantumEval(vec);
+
+      // Update sensor cards
+      document.getElementById('valS1').textContent = `${s1Val.toFixed(1)}%`;
+      document.getElementById('valS2').textContent = `${s2Val.toFixed(1)}°C`;
+      document.getElementById('valS3').textContent = `${s3Val.toFixed(1)}°C`;
+      document.getElementById('hexStatePill').textContent = `State: ${bin} (0x${hex})`;
+
+      updateCardStyle('cardS1', 'flagS1', 'subS1', s1, '● Optimal cabin RH', '▲ Humidity out of range');
+      updateCardStyle('cardS2', 'flagS2', 'subS2', s2, '● Normothermic', '▲ Skin temp low');
+      updateCardStyle('cardS3', 'flagS3', 'subS3', s3, '● Core stable', '▲ Ref temp abnormal');
+
+      drawSparkline('sparkS1', histS1, 35, 75, s1 ? '#f43f5e' : '#2dd4bf', s1 ? 'rgba(244,63,94,0.22)' : 'rgba(45,212,191,0.2)');
+      drawSparkline('sparkS2', histS2, 35.5, 38.0, s2 ? '#f43f5e' : '#fbbf24', s2 ? 'rgba(244,63,94,0.22)' : 'rgba(251,191,36,0.18)');
+      drawSparkline('sparkS3', histS3, 35.5, 38.2, s3 ? '#f43f5e' : '#38bdf8', s3 ? 'rgba(244,63,94,0.22)' : 'rgba(56,189,248,0.18)');
+
+      // Update actuators
+      setPill('a1Pill', a1, 'bg-rose-500/25 text-rose-300 border border-rose-500/40');
+      setPill('a2Pill', a2, 'bg-emerald-500/25 text-emerald-300 border border-emerald-500/40');
+      setPill('a3Pill', a3, 'bg-amber-500/25 text-amber-300 border border-amber-500/40');
+      setBuzzer(a3 === 1);
+
+      // Update stability arc
+      const faults = s1 + s2 + s3 + s4Bit;
+      const pct = Math.max(18, 96 - faults * 19);
+      document.getElementById('stabilityPct').textContent = `${pct}%`;
+      const arc = document.getElementById('stabilityArc');
+      arc.style.strokeDashoffset = (251.2 * (1 - pct / 100)).toFixed(1);
+      arc.setAttribute('stroke', faults > 0 ? '#f43f5e' : '#2dd4bf');
+
+      // Log event row
+      const now = new Date().toLocaleTimeString('en-GB', { hour12: false });
+      events.unshift({
+        time: now,
+        vec: `${bin} (0x${hex})`,
+        read: `${s1Val}% | ${s2Val}°C | ${s3Val}°C`,
+        act: `A1:${a1} A2:${a2} A3:${a3}`,
+        status: faults === 0 ? 'Normal' : (faults >= 2 ? 'Critical' : 'Warning')
+      });
+      if (events.length > 6) events.pop();
+
+      const tbody = document.getElementById('eventTableBody');
+      const rowsHtml = events.map(ev => {
+        const badgeCls = ev.status === 'Normal'
+          ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+          : ev.status === 'Critical'
+            ? 'bg-rose-100 text-rose-700 border-rose-300'
+            : 'bg-amber-100 text-amber-800 border-amber-300';
+        return `<tr class="hover:bg-emerald-50/70">
+          <td class="py-2.5 pr-3 text-emerald-800/70">${ev.time}</td>
+          <td class="py-2.5 pr-3 text-emerald-950 font-semibold">${ev.vec}</td>
+          <td class="py-2.5 pr-3 text-emerald-900/80">${ev.read}</td>
+          <td class="py-2.5 pr-3 text-emerald-700 font-medium">${ev.act}</td>
+          <td class="py-2.5 text-right"><span class="px-2 py-0.5 rounded-full text-[10px] border ${badgeCls}">${ev.status}</span></td>
+        </tr>`;
+      }).join('');
+      if (tbody) tbody.innerHTML = rowsHtml;
+      const tbodyFull = document.getElementById('eventTableBodyFull');
+      if (tbodyFull) tbodyFull.innerHTML = rowsHtml;
+    }
+    // Populate 16-State Truth Table (0000 to 1111)
+    const ttMeanings = [
+      'Safe normal operation', 'Visual distress alert only', 'Ref temp fault: O₂ + Alarm', 'Ref temp + visual distress',
+      'Low skin temp: Heater ON', 'Low skin + visual distress', 'Low skin + ref temp fault', 'Skin + ref + visual distress',
+      'Humidity fault: Alarm ON', 'Humidity + visual: O₂ + Alarm', 'Humidity + ref temp fault', 'Humidity + ref + visual',
+      'Humidity + low skin temp', 'Humidity + skin + visual', 'Humidity + skin + ref temp', 'Critical all-fault emergency'
+    ];
+    const ttBody = document.getElementById('fullTruthTableBody');
+    if (ttBody) {
+      ttBody.innerHTML = ttMeanings.map((msg, i) => {
+        const b = i.toString(2).padStart(4, '0').split('').join(' ');
+        const h = i.toString(16).toUpperCase();
+        const { a1, a2, a3 } = quantumEval(i);
+        return `<tr class="hover:bg-emerald-50/70">
+          <td class="py-2 pr-3 font-bold text-emerald-950">0x${h}</td>
+          <td class="py-2 pr-3 text-emerald-800">${b}</td>
+          <td class="py-2 pr-3 text-emerald-700 font-semibold">${a1} ${a2} ${a3}</td>
+          <td class="py-2 font-sans text-emerald-900/90">${msg}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    // Sidebar Navigation Switching
+    const navItems = document.querySelectorAll('#sidebarNav .nav-item');
+    const pageViews = document.querySelectorAll('.page-view');
+    const mainWorkspace = document.getElementById('mainWorkspace');
+    const rightPanel = document.getElementById('rightPanel');
+
+    navItems.forEach(item => {
+      item.addEventListener('click', () => {
+        const target = item.dataset.page;
+        navItems.forEach(n => {
+          n.classList.remove('nav-active');
+          n.classList.add('text-emerald-800/70');
+        });
+        item.classList.add('nav-active');
+        item.classList.remove('text-emerald-800/70');
+
+        pageViews.forEach(p => p.classList.add('hidden'));
+        const activePage = document.getElementById(`page-${target}`);
+        if (activePage) activePage.classList.remove('hidden');
+
+        // Hide right panel on Optical ROI sub-page and expand main analysis
+        if (target === 'optical') {
+          if (rightPanel) rightPanel.classList.add('hidden');
+          if (mainWorkspace) {
+            mainWorkspace.classList.remove('lg:col-span-7');
+            mainWorkspace.classList.add('lg:col-span-10');
+          }
+        } else {
+          if (rightPanel) rightPanel.classList.remove('hidden');
+          if (mainWorkspace) {
+            mainWorkspace.classList.remove('lg:col-span-10');
+            mainWorkspace.classList.add('lg:col-span-7');
+          }
+        }
+
+        drawVisionFeed();
+      });
+    });
+
+    // Mirror Optical Vision onto Enlarged Optical ROI Canvas
+    const origDrawVision = drawVisionFeed;
+    drawVisionFeed = function() {
+      origDrawVision();
+      const src = document.getElementById('visionCanvas');
+      const dst = document.getElementById('visionCanvasLarge');
+      if (src && dst && !document.getElementById('page-optical').classList.contains('hidden')) {
+        const rect = dst.parentElement.getBoundingClientRect();
+        if (rect.width > 0) {
+          dst.width = rect.width;
+          dst.height = rect.height;
+          const dctx = dst.getContext('2d');
+          dctx.drawImage(src, 0, 0, dst.width, dst.height);
+        }
+        const mTxt = document.getElementById('visionMetrics').textContent;
+        document.getElementById('visionLargeMetrics').textContent = `${mTxt} | S4: ${s4Bit}`;
+        const parts = mTxt.split('|');
+        document.getElementById('optEmVal').textContent = (parts[0] || '').replace('Em:', '').trim();
+        document.getElementById('optDcVal').textContent = (parts[1] || '').replace('ΔC:', '').trim();
+        const stEl = document.getElementById('optStateVal');
+        stEl.textContent = s4Bit ? '1 • Distress' : '0 • Calm';
+        stEl.className = s4Bit ? 'mono text-lg font-bold text-rose-400 mt-0.5' : 'mono text-lg font-bold text-emerald-300 mt-0.5';
+      }
+    };
+
+    // Controls
+    document.getElementById('toggleDistressBtn').addEventListener('click', (e) => {
+      if (stabilizeTimer) {
+        clearInterval(stabilizeTimer);
+        stabilizeTimer = null;
+        isStabilizing = false;
+        const calmBtn = document.getElementById('calmBtn');
+        calmBtn.disabled = false;
+        calmBtn.textContent = 'Reset Calm';
+      }
+      forceAlert = !forceAlert;
+      e.target.textContent = forceAlert ? 'Clear Test Alert' : 'Trigger Test Alert';
+      updateRoomData();
+    });
+    document.getElementById('calmBtn').addEventListener('click', (e) => {
+      if (!forceAlert || isStabilizing) return;
+      forceAlert = false;
+      isStabilizing = true;
+      stabilizeSeconds = 5;
+      document.getElementById('toggleDistressBtn').textContent = 'Trigger Test Alert';
+      e.target.disabled = true;
+      e.target.textContent = 'Stabilizing...';
+
+      stabilizeTimer = setInterval(() => {
+        stabilizeSeconds--;
+        if (stabilizeSeconds > 0) {
+          e.target.textContent = 'Stabilizing...';
+          updateRoomData();
+        } else {
+          clearInterval(stabilizeTimer);
+          stabilizeTimer = null;
+          isStabilizing = false;
+          e.target.disabled = false;
+          e.target.textContent = 'Reset Calm';
+          updateRoomData();
+        }
+      }, 1000);
+    });
+    document.getElementById('roiToggleBtn').addEventListener('click', (e) => {
+      showRoi = !showRoi;
+      e.target.textContent = showRoi ? 'ROI Active' : 'ROI Hidden';
+    });
+    document.getElementById('toggleAudioBtn').addEventListener('click', (e) => {
+      audioEnabled = !audioEnabled;
+      e.target.textContent = audioEnabled ? 'Audio: On' : 'Audio: Off';
+      if (!audioEnabled) setBuzzer(false);
+    });
+
+    window.addEventListener('resize', () => {
+      drawVisionFeed();
+      drawSparkline('sparkS1', histS1, 35, 75, '#2dd4bf', 'rgba(45,212,191,0.2)');
+      drawSparkline('sparkS2', histS2, 35.5, 38.0, '#fbbf24', 'rgba(251,191,36,0.18)');
+      drawSparkline('sparkS3', histS3, 35.5, 38.2, '#38bdf8', 'rgba(56,189,248,0.18)');
+    });
+
+    updateRoomData();
+    drawVisionFeed();
+    setInterval(updateRoomData, 1400);
+    setInterval(drawVisionFeed, 100);
+  </script>
+</body>
+</html>
